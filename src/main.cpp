@@ -855,9 +855,8 @@ void setup() {
   rs485.begin(MODBUS_BAUD, SERIAL_8N1, PIN_RS485_RX, PIN_RS485_TX);
 #endif
 
-  // Modbus RTU slave
-  // PIN_RS485_DE: library set HIGH sebelum transmit, LOW setelah selesai
-  mb.begin(&rs485, PIN_RS485_DE);
+  // Modbus RTU slave – modul RS485 auto-direction, tidak perlu DE pin
+  mb.begin(&rs485);
   mb.slave(slaveId);
   for (uint16_t i = 0; i < HREG_COUNT; i++) mb.addHreg(i, 0);
   mb.onGetHreg(0, onModbusRead, HREG_COUNT);   // heartbeat pasif
@@ -868,8 +867,8 @@ void setup() {
 
   setupWeb();
 
-  Serial.printf("  RS485  : RO=GPIO%d DI=GPIO%d DE/RE=GPIO%d  %d 8N1\n",
-                PIN_RS485_RX, PIN_RS485_TX, PIN_RS485_DE, MODBUS_BAUD);
+  Serial.printf("  RS485  : TX=GPIO%d RX=GPIO%d (auto-direction)  %d 8N1\n",
+                PIN_RS485_TX, PIN_RS485_RX, MODBUS_BAUD);
   Serial.printf("  Modbus : Slave ID %d, Hreg 0..%d\n",
                 slaveId, HREG_COUNT - 1);
   Serial.println(F("  Peta register Modbus:"));

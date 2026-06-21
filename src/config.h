@@ -12,36 +12,28 @@
 #define FW_VER_PATCH   0
 
 // --- Pin assignment ---
-//  MAX485 4-pin: RO→RX, DI→TX, DE+RE dihubungkan ke satu GPIO (DE_RE).
-//  Saat transmit: DE_RE = HIGH (driver aktif, receiver nonaktif)
-//  Saat terima  : DE_RE = LOW  (driver nonaktif, receiver aktif)
-//  Di modul breakout, DE dan RE biasanya bisa di-jumper menjadi satu pin.
+//  Modul RS485 auto-direction (contoh: MAX485 dengan auto DE/RE).
+//  Pinout modul: VCC, TX, RX, GND – tidak perlu pin DE/RE terpisah.
 //
-//  Skema koneksi MAX485 ↔ MCU:
-//   MAX485 pin 1 (RO)  → PIN_RS485_RX  (data masuk dari bus ke MCU)
-//   MAX485 pin 4 (DI)  → PIN_RS485_TX  (data keluar dari MCU ke bus)
-//   MAX485 pin 2 (RE)  ┐
-//   MAX485 pin 3 (DE)  ┘→ PIN_RS485_DE (arah TX/RX, dikendalikan library)
-//   MAX485 pin 5 (GND) → GND
-//   MAX485 pin 8 (VCC) → 3.3V
-//   MAX485 pin 6 (A)   → bus A (jalur diferensial +)
-//   MAX485 pin 7 (B)   → bus B (jalur diferensial -)
+//  Skema koneksi modul RS485 ↔ MCU:
+//   Modul TX  → PIN_RS485_RX  (data masuk dari bus ke MCU)
+//   Modul RX  → PIN_RS485_TX  (data keluar dari MCU ke bus)
+//   Modul GND → GND
+//   Modul VCC → 3.3V
+//   Modul A   → bus A (jalur diferensial +)
+//   Modul B   → bus B (jalur diferensial -)
 
 #if defined(BOARD_ESP32C3)
   #define PIN_I2C_SDA    8   // SDA – VL53L0X + LCD berbagi bus
   #define PIN_I2C_SCL    9   // SCL
-  #define PIN_RS485_RX  20   // → MAX485 pin 1 (RO)
-  #define PIN_RS485_TX  21   // → MAX485 pin 4 (DI)
-  #define PIN_RS485_DE  10   // → MAX485 pin 2+3 (RE+DE dijumper jadi satu)
+  #define PIN_RS485_RX  20   // ← Modul RS485 TX
+  #define PIN_RS485_TX  21   // → Modul RS485 RX
   #define PIN_DHT        3   // DATA DHT22 (bila USE_DHT)
 #elif defined(BOARD_ESP8266)
   #define PIN_I2C_SDA    4   // D2
   #define PIN_I2C_SCL    5   // D1
-  #define PIN_RS485_RX  12   // D6 → MAX485 pin 1 (RO)
-  #define PIN_RS485_TX  13   // D7 → MAX485 pin 4 (DI)
-  #define PIN_RS485_DE  15   // D8 → MAX485 pin 2+3 (RE+DE)
-                             //      GPIO15 punya pull-down onboard → LOW saat boot
-                             //      = receive mode secara default ✓
+  #define PIN_RS485_RX  12   // D6 ← Modul RS485 TX
+  #define PIN_RS485_TX  13   // D7 → Modul RS485 RX
   #define PIN_DHT       14   // D5
 #endif
 
